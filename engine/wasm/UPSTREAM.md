@@ -136,7 +136,7 @@ kind, each one silent on 64-bit native targets:
   manager starts a thread whenever a pooled task waits on another — so a busy server stalls. The host has to
   be able to cap it (we honor the variable and pre-create 32 workers).
 - **Oleans are pointer-size specific,** so a wasm32 Lean needs the library compiled by a wasm32 Lean; the
-  release's `linux_wasm32` build ships none for its own use in a browser. Init at v4.34.1 is 649 modules, whose
+  release's `linux_wasm32` build ships none for its own use in a browser. Init at v4.34.1 is 649 modules (678 at v4.37.1), whose
   `.olean.private` parts (needed by `import` of an ordinary file) are most of the ~114 MB compressed.
 - **Fast-forwarding over unchanged commands nests one call per command.** After an edit,
   `Lean.Language.Lean.process.parseCmd` reuses each unchanged command with `BaseIO.chainTask (sync := true)`
