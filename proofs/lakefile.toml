@@ -1,6 +1,9 @@
 name = "mathproofs"
 version = "0.1.0"
 defaultTargets = ["Proofs"]
+# These files are not `module`s. Without this, Lake (since 4.37) prints a warning per file for every
+# Mathlib import beneath it, tens of thousands of lines that bury the real ones.
+allowNonModules = true
 
 # Theorems only. `engine/` is executable code and must never depend on this package or on
 # Mathlib (scripts/check-engine-deps.sh enforces it). ℝ-valued semantics and HasDerivAt
@@ -10,7 +13,7 @@ defaultTargets = ["Proofs"]
 name = "mathengine"
 path = "../engine"
 
-# Pinned to a Mathlib *release tag*, not master: tag v4.34.1 targets leanprover/lean4:v4.34.1,
+# Pinned to a Mathlib *release tag*, not master: tag v4.37.1 targets leanprover/lean4:v4.37.1,
 # which is exactly `engine/lean-toolchain`, so the two packages share one toolchain (the M1 brief's
 # rule) without moving the engine off latest stable. Bump this tag and both lean-toolchain files
 # together; `lake exe cache get` in this directory fetches prebuilt oleans (building Mathlib from
@@ -18,7 +21,7 @@ path = "../engine"
 [[require]]
 name = "mathlib"
 git = "https://github.com/leanprover-community/mathlib4"
-rev = "v4.34.1"
+rev = "v4.37.1"
 
 [[lean_lib]]
 name = "Proofs"

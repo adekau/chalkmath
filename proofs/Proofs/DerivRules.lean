@@ -160,16 +160,16 @@ theorem assumeD_of_conds_nil {e : Expr} (h : diffConds e = []) (ρ : EnvR) : Ass
     | pow b n =>
       simp only at h ⊢
       by_cases h1 : b.dependsOn x = true ∧ n.dependsOn x = false
-      · rw [if_pos h1]
+      · rw [ite_eq_left h1]
         have hc : (b.dependsOn x && !n.dependsOn x) = true := by simp [h1.1, h1.2]
-        rw [if_pos hc] at h
+        rw [ite_eq_left hc] at h
         obtain ⟨ha, hb⟩ := List.append_eq_nil_iff.mp h
         refine ⟨smooth_diffAt (diffCond_nil hb) ρ, ?_⟩
         cases n with
         | num q =>
           simp only [ExpCond]
           by_cases hq : q.isInt = true ∧ 0 ≤ q.val.num
-          · rw [if_pos hq]; trivial
+          · rw [ite_eq_left hq]; trivial
           · exfalso
             have hq' : (q.isInt && decide (0 ≤ q.val.num)) = false := by
               simp only [Bool.and_eq_false_iff, decide_eq_false_iff_not]
@@ -179,22 +179,22 @@ theorem assumeD_of_conds_nil {e : Expr} (h : diffConds e = []) (ρ : EnvR) : Ass
             simp only [hq', Bool.false_eq_true, ite_false] at ha
             split at ha <;> cases ha
         | _ => simp at ha
-      · rw [if_neg h1]
+      · rw [ite_eq_right h1]
         have hc : (b.dependsOn x && !n.dependsOn x) = false := by
           cases hb : b.dependsOn x <;> cases hn : n.dependsOn x <;> simp_all
-        rw [if_neg (by simp [hc])] at h
+        rw [ite_eq_right (by simp [hc])] at h
         by_cases h2 : b.dependsOn x = false ∧ n.dependsOn x = true
-        · rw [if_pos h2]
+        · rw [ite_eq_left h2]
           have hc2 : (!b.dependsOn x && n.dependsOn x) = true := by simp [h2.1, h2.2]
-          rw [if_pos hc2] at h
+          rw [ite_eq_left hc2] at h
           obtain ⟨ha, hb⟩ := List.append_eq_nil_iff.mp h
           split at ha
           · rename_i hp; exact ⟨posNumeral_pos hp ρ, smooth_diffAt (diffCond_nil hb) ρ⟩
           · cases ha
-        · rw [if_neg h2]
+        · rw [ite_eq_right h2]
           have hc2 : (!b.dependsOn x && n.dependsOn x) = false := by
             cases hb : b.dependsOn x <;> cases hn : n.dependsOn x <;> simp_all
-          rw [if_neg (by simp [hc2])] at h
+          rw [ite_eq_right (by simp [hc2])] at h
           simp at h
     | fn f args =>
       cases args with
@@ -383,7 +383,7 @@ theorem diffPowerAll_sound {e : Expr} {res : RuleResult} (h : diffPowerAll.apply
   · -- the exponent is free of `x`
     rename_i hc
     simp only [Bool.and_eq_true, Bool.not_eq_true'] at hc
-    rw [if_pos hc] at hA
+    rw [ite_eq_left hc] at hA
     obtain ⟨hdb, hE⟩ := hA
     have hn : fx ρ x n = fun _ => evalD ρ n := fx_const (by simp [hc.2])
     rw [hn]
@@ -433,7 +433,7 @@ theorem diffPowerAll_sound {e : Expr} {res : RuleResult} (h : diffPowerAll.apply
       simp only [Bool.and_eq_true, Bool.not_eq_true'] at hc hc0
       have hnot : ¬ (b.dependsOn x = true ∧ n.dependsOn x = false) := by
         rintro ⟨h1, -⟩; rw [hc.1] at h1; cases h1
-      rw [if_neg hnot, if_pos hc] at hA
+      rw [ite_eq_right hnot, ite_eq_left hc] at hA
       obtain ⟨hpos, hdn⟩ := hA
       have hb : fx ρ x b = fun _ => evalD ρ b := fx_const (by simp [hc.1])
       rw [hb]
@@ -449,7 +449,7 @@ theorem diffPowerAll_sound {e : Expr} {res : RuleResult} (h : diffPowerAll.apply
           rintro ⟨-, h2⟩; rw [hc.2] at h2; cases h2
         have hnot2 : ¬ (b.dependsOn x = false ∧ n.dependsOn x = true) := by
           rintro ⟨h1, -⟩; rw [hc.1] at h1; cases h1
-        rw [if_neg hnot, if_neg hnot2] at hA
+        rw [ite_eq_right hnot, ite_eq_right hnot2] at hA
         obtain ⟨hpos, hdb, hdn⟩ := hA
         have hpos' : 0 < fx ρ x b (ρ x) := by rw [fx_at]; exact hpos
         rw [(hdb.hasDerivAt.rpow hdn.hasDerivAt hpos').deriv]

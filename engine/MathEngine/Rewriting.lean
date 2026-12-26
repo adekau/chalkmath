@@ -279,8 +279,8 @@ def sizeInterp (arity : Nat) : Interp := ⟨1, List.replicate arity 1⟩
 /-- The interpretation of `f` with `n` arguments: the one given, when it has a coefficient of at
 least one per argument, else the size. `RewritingProofs` needs both: an argument without a
 coefficient, or with a zero one, could grow without the term growing. -/
-def interpOf (given : List (String × Interp)) (f : String) (n : Nat) : Interp :=
-  match given.lookup f with
+def interpOf (interps : List (String × Interp)) (f : String) (n : Nat) : Interp :=
+  match interps.lookup f with
   | some i => if i.coeffs.length == n && i.coeffs.all (· ≥ 1) then i else sizeInterp n
   | none => sizeInterp n
 
@@ -546,9 +546,9 @@ termination_by ((dedup (eqsVars eqs)).length, eqsSize eqs)
 decreasing_by
   · exact lex_le_lt (dedup_length_le fun y h => by simp [eqsVars, h])
       (by have := T.size_pos u; simp [eqsSize, T.size]; omega)
-  · exact Prod.Lex.left _ _ (elim_lt (by simp [eqsVars, T.vars]) (by rwa [occurs_iff] at *)
+  · exact Prod.Lex.left _ _ (elim_lt (by simp [eqsVars, T.vars]) (by (rw [occurs_iff] at * <;> assumption))
       fun y h => by rcases h with ⟨h, _⟩ | h <;> simp [eqsVars, h])
-  · exact Prod.Lex.left _ _ (elim_lt (by simp [eqsVars, T.vars]) (by rwa [occurs_iff] at *)
+  · exact Prod.Lex.left _ _ (elim_lt (by simp [eqsVars, T.vars]) (by (rw [occurs_iff] at * <;> assumption))
       fun y h => by rcases h with ⟨h, _⟩ | h <;> simp [eqsVars, h])
   · exact lex_le_lt (dedup_length_le fun y h => by simp [eqsVars, h])
       (by simp only [eqsSize, T.size]; omega)

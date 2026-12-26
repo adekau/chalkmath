@@ -5206,7 +5206,7 @@ The same merges, sent between machines instead of between cells, are the subject
 
 // ---------------------------------------------------------------------------------------------------
 // Course 6. The Lean is the book's own (From Propagators to Replicas, adekau/lean4learning), ported to
-// Lean 4.34 in notebooks/sources/Crdt.lean and split here at its chapter headings; the book's
+// Lean 4.37 in notebooks/sources/Crdt.lean and split here at its chapter headings; the book's
 // compiled solutions become the lessons' Lean exercises.
 const crdtLines = readFileSync(new URL("../../notebooks/sources/Crdt.lean", import.meta.url), "utf8").split("\n");
 /** The line where the chapter block headed `name` starts (its `/- ====` line). */
@@ -6247,7 +6247,7 @@ theorem Collab.ins_del_comm : Collab.delete 3 1 (Collab.insert 1 1 ⟨4, 1, 'x',
     for (const c of crdtLesson(11)) lean(c);
     md(r`
 > [!note] The axiom audit
-> The book closes by printing the axioms every headline theorem depends on. Nothing beyond propositional extensionality and quotient soundness: the whole chain, the main theorem included, is constructive.
+> The book closes by printing the axioms every headline theorem depends on. The main theorem needs only propositional extensionality; most of the others add quotient soundness at most. The few that list ‹Classical.choice› get it from Lean's own library: their proofs use ‹omega› or a core lemma about ‹≤› on ‹Nat›, which rest on it since Lean 4.37.
 `);
     for (const c of crdtAudit) lean(c);
     md(r`

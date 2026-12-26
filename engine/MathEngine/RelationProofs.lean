@@ -98,7 +98,7 @@ theorem transClosure_transitive : ∀ (n : Nat) (R : Rel) (acc : List (List (Str
   | succ n ih =>
     intro R acc h
     by_cases hemp : R.round.eraseDups.isEmpty = true
-    · simp only [transClosure.go, hemp, if_true] at h ⊢
+    · simp only [transClosure.go, hemp, ite_true] at h ⊢
       simp only [List.isEmpty_iff] at hemp
       apply stable_transitive
       -- no new pair: the round adds nothing

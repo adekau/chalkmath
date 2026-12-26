@@ -1,8 +1,8 @@
 diff --git a/src/library/ir_interpreter.cpp b/src/library/ir_interpreter.cpp
-index cb954c0..744248a 100644
+index 8e2856b..19661fe 100644
 --- a/src/library/ir_interpreter.cpp
 +++ b/src/library/ir_interpreter.cpp
-@@ -338,6 +338,10 @@ void print_value(tout const & ios, value const & v, type t) {
+@@ -339,6 +339,10 @@ void print_value(tout const & ios, value const & v, type t) {
    return print_value(const_cast<tout &>(ios), v, t);
  }
  
@@ -13,7 +13,7 @@ index cb954c0..744248a 100644
  void * lookup_symbol_in_cur_exe(char const * sym) {
  #ifdef LEAN_WINDOWS
      std::vector<HMODULE> hmods(128);
-@@ -357,6 +361,10 @@ void * lookup_symbol_in_cur_exe(char const * sym) {
+@@ -358,6 +362,10 @@ void * lookup_symbol_in_cur_exe(char const * sym) {
          }
      }
      return nullptr;
@@ -24,52 +24,8 @@ index cb954c0..744248a 100644
  #else
      return dlsym(RTLD_DEFAULT, sym);
  #endif
-@@ -1206,7 +1214,8 @@ extern "C" LEAN_EXPORT obj_res lean_run_mod_init_core(b_obj_arg  sym) {
-     }
- }
- 
--extern "C" LEAN_EXPORT object * lean_run_init(object * env, object * opts, object * decl, object * init_decl, object *) {
-+extern "C" LEAN_EXPORT object * lean_run_init(object * env, object * opts, object * decl, object * init_decl) {
-+  // no world token: IO externs take none since lean4#10625, and wasm32 traps on the arity mismatch
-     return interpreter::with_interpreter<object *>(TO_REF(elab_environment, env), TO_REF(options, opts), TO_REF(name, decl), [&](interpreter & interp) {
-         return interp.run_init(TO_REF(name, decl), TO_REF(name, init_decl));
-     });
-diff --git a/src/library/module.cpp b/src/library/module.cpp
-index 402e522..76bde68 100644
---- a/src/library/module.cpp
-+++ b/src/library/module.cpp
-@@ -267,7 +267,8 @@ static std::vector<std::pair<size_t, ptrdiff_t>> read_lib_table_from_buffer(char
- 
- extern "C" LEAN_EXPORT object * lean_compacted_region_save(b_obj_arg ofname, b_obj_arg mod, b_obj_arg odata,
-                                                            b_obj_arg odep_regions, obj_arg oprev,
--                                                           uint8 allow_closures_u8, object *) {
-+                                                           uint8 allow_closures_u8) {
-+  // no world token: IO externs take none since lean4#10625, and wasm32 traps on the arity mismatch
-     // `mmap` addresses must be page-aligned. The default (non-huge) page size on x86-64 is 4KB;
-     // `MapViewOfFileEx` addresses must be aligned to the "memory allocation granularity" (64KB).
-     const size_t ALIGN = 1LL<<16;
-@@ -449,7 +450,8 @@ static object * mk_compacted_region(b_obj_arg ofname, object * root,
- // root to be interpreted as — the C side does no type checking and the caller is responsible for
- // using a type compatible with what was saved (see `CompactedRegion.read`).
- // Supports both `v2` and `v3` formats.
--extern "C" LEAN_EXPORT object * lean_compacted_region_read(b_obj_arg ofname, b_obj_arg odep_regions, object *) {
-+extern "C" LEAN_EXPORT object * lean_compacted_region_read(b_obj_arg ofname, b_obj_arg odep_regions) {
-+  // no world token: IO externs take none since lean4#10625, and wasm32 traps on the arity mismatch
-     std::string olean_fn(lean_string_cstr(ofname));
-     try {
-         std::vector<region_view> dep_regions = extract_dep_regions(odep_regions);
-@@ -618,7 +620,8 @@ extern "C" LEAN_EXPORT object * lean_compacted_region_read(b_obj_arg ofname, b_o
-     }
- }
- 
--extern "C" LEAN_EXPORT obj_res lean_compacted_region_free(obj_arg region, object *) {
-+extern "C" LEAN_EXPORT obj_res lean_compacted_region_free(obj_arg region) {
-+  // no world token: IO externs take none since lean4#10625, and wasm32 traps on the arity mismatch
-     char * buffer = region_buffer(region);
-     size_t full_sz = region_size(region);
-     bool is_mmap = lean_ctor_get_uint8(region, sizeof(void*) * 5) != 0;
 diff --git a/src/runtime/compact.cpp b/src/runtime/compact.cpp
-index 73c9a4e..048cba6 100644
+index ed68cbb..e3e2696 100644
 --- a/src/runtime/compact.cpp
 +++ b/src/runtime/compact.cpp
 @@ -100,6 +100,9 @@ LEAN_EXPORT std::vector<lib_info> get_loaded_libs() {
@@ -82,45 +38,11 @@ index 73c9a4e..048cba6 100644
  #else
      // Linux: use dl_iterate_phdr
      dl_iterate_phdr([](struct dl_phdr_info * info, size_t, void * data) -> int {
-diff --git a/src/runtime/interrupt.cpp b/src/runtime/interrupt.cpp
-index 4cc6fac..d88faaf 100644
---- a/src/runtime/interrupt.cpp
-+++ b/src/runtime/interrupt.cpp
-@@ -17,7 +17,8 @@ namespace lean {
- LEAN_THREAD_VALUE(size_t, g_max_heartbeat, 0);
- LEAN_THREAD_VALUE(size_t, g_heartbeat, 0);
- 
--extern "C" LEAN_EXPORT obj_res lean_internal_get_default_max_heartbeat() {
-+extern "C" LEAN_EXPORT obj_res lean_internal_get_default_max_heartbeat(b_lean_obj_arg /* unit */) {
-+  // `(_ : Unit) → Nat` in Lean/Shell.lean: the caller passes the unit, and wasm32 traps on the arity mismatch
- #ifdef LEAN_DEFAULT_MAX_HEARTBEAT
-     return lean_box(LEAN_DEFAULT_MAX_HEARTBEAT);
- #else
 diff --git a/src/runtime/io.cpp b/src/runtime/io.cpp
-index 3df6291..46a422a 100644
+index 7d0fcd9..078b6dd 100644
 --- a/src/runtime/io.cpp
 +++ b/src/runtime/io.cpp
-@@ -1258,7 +1258,8 @@ extern "C" LEAN_EXPORT obj_res lean_io_hard_link(b_obj_arg orig, b_obj_arg link)
- }
- 
- /* createTempFile : IO (Handle × FilePath) */
--extern "C" LEAN_EXPORT obj_res lean_io_create_tempfile(lean_object * /* w */) {
-+extern "C" LEAN_EXPORT obj_res lean_io_create_tempfile() {
-+  // no world token: IO externs take none since lean4#10625, and wasm32 traps on the arity mismatch
-     char path[PATH_MAX];
-     size_t base_len = PATH_MAX;
-     int ret = uv_os_tmpdir(path, &base_len);
-@@ -1304,7 +1305,8 @@ extern "C" LEAN_EXPORT obj_res lean_io_create_tempfile(lean_object * /* w */) {
- }
- 
- /* createTempDir : IO FilePath */
--extern "C" LEAN_EXPORT obj_res lean_io_create_tempdir(lean_object * /* w */) {
-+extern "C" LEAN_EXPORT obj_res lean_io_create_tempdir() {
-+  // no world token: IO externs take none since lean4#10625, and wasm32 traps on the arity mismatch
-     char path[PATH_MAX];
-     size_t base_len = PATH_MAX;
-     int ret = uv_os_tmpdir(path, &base_len);
-@@ -1386,14 +1388,21 @@ extern "C" LEAN_EXPORT obj_res lean_io_app_path() {
+@@ -1457,14 +1457,21 @@ extern "C" LEAN_EXPORT obj_res lean_io_app_path() {
      return io_result_mk_ok(mk_string(buf2));
  #elif defined(LEAN_EMSCRIPTEN)
      // See https://emscripten.org/docs/api_reference/emscripten.h.html#c.EM_ASM_INT
@@ -146,29 +68,89 @@ index 3df6291..46a422a 100644
          return pathOnWasmHeap;
      }));
      if (appPath == nullptr) {
-diff --git a/src/runtime/memory.cpp b/src/runtime/memory.cpp
-index 0a72369..1ad98f5 100644
---- a/src/runtime/memory.cpp
-+++ b/src/runtime/memory.cpp
-@@ -114,7 +114,8 @@ namespace lean {
- static size_t g_max_memory = 0;
- LEAN_THREAD_VALUE(size_t, g_counter, 0);
+diff --git a/src/runtime/object.cpp b/src/runtime/object.cpp
+index 8a2d3d9..79b4a4f 100644
+--- a/src/runtime/object.cpp
++++ b/src/runtime/object.cpp
+@@ -750,6 +750,20 @@ extern "C" LEAN_EXPORT void lean_mark_mt(object * o) {
  
--extern "C" LEAN_EXPORT lean_obj_res lean_internal_get_default_max_memory() {
-+extern "C" LEAN_EXPORT lean_obj_res lean_internal_get_default_max_memory(b_lean_obj_arg /* unit */) {
-+  // `(_ : Unit) → Nat` in Lean/Shell.lean: the caller passes the unit, and wasm32 traps on the arity mismatch
- #ifdef LEAN_DEFAULT_MAX_MEMORY
-     return lean_box(LEAN_DEFAULT_MAX_MEMORY);
- #else
+ LEAN_THREAD_PTR(lean_task_object, g_current_task_object);
+ 
++// How many `sync` continuations this thread is running inside one another. A `sync` continuation of a task
++// that has finished runs at once, on the thread that asks for it, so a chain of them nests one call per
++// link: the language server fast-forwards over every command an edit leaves unchanged this way
++// (`Lean.Language.Lean.process.parseCmd`). Past `LEAN_SYNC_INLINE_MAX` links the rest of the chain runs
++// as an ordinary task, from the top of a pool thread's stack. A thread in a browser has a small stack
++// (Chromium gives a worker 500 KB), which a few hundred unchanged commands would otherwise overflow.
++#define LEAN_SYNC_INLINE_MAX 16
++LEAN_THREAD_VALUE(unsigned, g_sync_inline_depth, 0);
++struct scoped_sync_inline {
++    scoped_sync_inline() { g_sync_inline_depth++; }
++    ~scoped_sync_inline() { g_sync_inline_depth--; }
++};
++static bool sync_inline_ok() { return g_sync_inline_depth < LEAN_SYNC_INLINE_MAX; }
++
+ static lean_task_imp * alloc_task_imp(obj_arg c, unsigned prio, bool keep_alive) {
+     lean_task_imp * imp = (lean_task_imp*)lean_alloc_small_object(sizeof(lean_task_imp));
+     imp->m_closure     = c;
+@@ -812,8 +826,12 @@ class task_manager {
+         lean_assert(imp);
+         unsigned prio = imp->m_prio;
+         if (prio == LEAN_SYNC_PRIO) {
+-            run_task(lock, t);
+-            return;
++            if (sync_inline_ok()) {
++                scoped_sync_inline inline_scope;
++                run_task(lock, t);
++                return;
++            }
++            prio = imp->m_prio = LEAN_MAX_PRIO;   // too deep to run here: queue it, first in line
+         }
+         if (prio > LEAN_MAX_PRIO) {
+             spawn_dedicated_worker(t);
+@@ -1130,11 +1148,11 @@ extern "C" LEAN_EXPORT void lean_init_task_manager_using(unsigned num_workers) {
+ }
+ 
+ static unsigned get_lean_num_threads() {
+-#ifndef LEAN_EMSCRIPTEN
++    // honored under Emscripten too: a browser host has to bound the threads, since each is a worker and
++    // one started beyond the pre-created pool is not ready in time (Lean waits on it)
+     if (char const * num_threads = std::getenv("LEAN_NUM_THREADS")) {
+         return atoi(num_threads);
+     }
+-#endif
+     return hardware_concurrency();
+ }
+ 
+@@ -1231,7 +1249,8 @@ static obj_res task_map_fn(obj_arg f, obj_arg t, obj_arg w) {
+ 
+ extern "C" LEAN_EXPORT obj_res lean_task_map_core(obj_arg f, obj_arg t, unsigned prio,
+       bool sync, bool keep_alive) {
+-    if (!g_task_manager || (sync && lean_to_task(t)->m_value)) {
++    if (!g_task_manager || (sync && lean_to_task(t)->m_value && sync_inline_ok())) {
++        scoped_sync_inline inline_scope;
+         return lean_task_pure(apply_1(f, lean_task_get_own(t)));
+     } else {
+         lean_task_object * new_task = alloc_task(mk_closure_3_2(task_map_fn, f, t), sync ? LEAN_SYNC_PRIO : prio, keep_alive);
+@@ -1293,7 +1312,8 @@ static obj_res task_bind_fn1(obj_arg x, obj_arg f, obj_arg) {
+ 
+ extern "C" LEAN_EXPORT obj_res lean_task_bind_core(obj_arg x, obj_arg f, unsigned prio,
+       bool sync, bool keep_alive) {
+-    if (!g_task_manager || (sync && lean_to_task(x)->m_value)) {
++    if (!g_task_manager || (sync && lean_to_task(x)->m_value && sync_inline_ok())) {
++        scoped_sync_inline inline_scope;
+         return apply_1(f, lean_task_get_own(x));
+     } else {
+         lean_task_object * new_task = alloc_task(mk_closure_3_2(task_bind_fn1, x, f), sync ? LEAN_SYNC_PRIO : prio, keep_alive);
 diff --git a/src/runtime/uv/tcp.cpp b/src/runtime/uv/tcp.cpp
-index eadc3be..0285850 100644
+index dbc1ff0..f94da06 100644
 --- a/src/runtime/uv/tcp.cpp
 +++ b/src/runtime/uv/tcp.cpp
-@@ -831,5 +831,24 @@ extern "C" LEAN_EXPORT lean_obj_res lean_uv_tcp_keepalive(b_obj_arg socket, int3
+@@ -888,5 +888,24 @@ extern "C" LEAN_EXPORT lean_obj_res lean_uv_tcp_keepalive(b_obj_arg socket, uint
      );
  }
  
-+// Emscripten stubs for the functions added with Std.Async (missing upstream at v4.34.1)
++// Emscripten stubs for the functions added with Std.Async (missing upstream at v4.37.1)
 +extern "C" LEAN_EXPORT lean_obj_res lean_uv_tcp_wait_readable(b_obj_arg socket) {
 +    lean_always_assert(
 +        false && ("Please build a version of Lean4 with libuv to invoke this.")
@@ -190,14 +172,14 @@ index eadc3be..0285850 100644
  #endif
  }
 diff --git a/src/runtime/uv/udp.cpp b/src/runtime/uv/udp.cpp
-index 110c360..fa12a29 100644
+index bce6bbc..9f973eb 100644
 --- a/src/runtime/uv/udp.cpp
 +++ b/src/runtime/uv/udp.cpp
-@@ -660,5 +660,18 @@ extern "C" LEAN_EXPORT lean_obj_res lean_uv_udp_set_ttl(b_obj_arg socket, uint32
+@@ -595,5 +595,18 @@ extern "C" LEAN_EXPORT lean_obj_res lean_uv_udp_set_ttl(b_obj_arg socket, uint32
      );
  }
  
-+// Emscripten stubs for the functions added with Std.Async (missing upstream at v4.34.1)
++// Emscripten stubs for the functions added with Std.Async (missing upstream at v4.37.1)
 +extern "C" LEAN_EXPORT lean_obj_res lean_uv_udp_wait_readable(b_obj_arg socket) {
 +    lean_always_assert(
 +        false && ("Please build a version of Lean4 with libuv to invoke this.")
@@ -213,10 +195,10 @@ index 110c360..fa12a29 100644
  #endif
  }
 diff --git a/src/util/shell.cpp b/src/util/shell.cpp
-index 29b8598..1eb8d86 100644
+index 3a16f36..d11d28f 100644
 --- a/src/util/shell.cpp
 +++ b/src/util/shell.cpp
-@@ -286,7 +286,9 @@ extern "C" LEAN_EXPORT int lean_main(int argc, char ** argv) {
+@@ -285,7 +285,9 @@ extern "C" LEAN_EXPORT int lean_main(int argc, char ** argv) {
  #ifdef LEAN_EMSCRIPTEN
      // When running in command-line mode under Node.js, we make system directories available in the virtual filesystem.
      // This mode is used to compile 32-bit oleans.
@@ -227,77 +209,3 @@ index 29b8598..1eb8d86 100644
          if ((typeof process === "undefined") || (process.release.name !== "node")) {
              throw new Error("The Lean command-line driver can only run under Node.js. For the embeddable WASM library, see lean_wasm.cpp.");
          }
-diff --git a/src/runtime/object.cpp b/src/runtime/object.cpp
-index f18659b..7b35518 100644
---- a/src/runtime/object.cpp
-+++ b/src/runtime/object.cpp
-@@ -740,6 +740,20 @@ extern "C" LEAN_EXPORT void lean_mark_mt(object * o) {
- 
- LEAN_THREAD_PTR(lean_task_object, g_current_task_object);
- 
-+// How many `sync` continuations this thread is running inside one another. A `sync` continuation of a task
-+// that has finished runs at once, on the thread that asks for it, so a chain of them nests one call per
-+// link: the language server fast-forwards over every command an edit leaves unchanged this way
-+// (`Lean.Language.Lean.process.parseCmd`). Past `LEAN_SYNC_INLINE_MAX` links the rest of the chain runs
-+// as an ordinary task, from the top of a pool thread's stack. A thread in a browser has a small stack
-+// (Chromium gives a worker 500 KB), which a few hundred unchanged commands would otherwise overflow.
-+#define LEAN_SYNC_INLINE_MAX 16
-+LEAN_THREAD_VALUE(unsigned, g_sync_inline_depth, 0);
-+struct scoped_sync_inline {
-+    scoped_sync_inline() { g_sync_inline_depth++; }
-+    ~scoped_sync_inline() { g_sync_inline_depth--; }
-+};
-+static bool sync_inline_ok() { return g_sync_inline_depth < LEAN_SYNC_INLINE_MAX; }
-+
- static lean_task_imp * alloc_task_imp(obj_arg c, unsigned prio, bool keep_alive) {
-     lean_task_imp * imp = (lean_task_imp*)lean_alloc_small_object(sizeof(lean_task_imp));
-     imp->m_closure     = c;
-@@ -802,8 +816,12 @@ class task_manager {
-         lean_assert(imp);
-         unsigned prio = imp->m_prio;
-         if (prio == LEAN_SYNC_PRIO) {
--            run_task(lock, t);
--            return;
-+            if (sync_inline_ok()) {
-+                scoped_sync_inline inline_scope;
-+                run_task(lock, t);
-+                return;
-+            }
-+            prio = imp->m_prio = LEAN_MAX_PRIO;   // too deep to run here: queue it, first in line
-         }
-         if (prio > LEAN_MAX_PRIO) {
-             spawn_dedicated_worker(t);
-@@ -1120,11 +1138,11 @@ extern "C" LEAN_EXPORT void lean_init_task_manager_using(unsigned num_workers) {
- }
- 
- static unsigned get_lean_num_threads() {
--#ifndef LEAN_EMSCRIPTEN
-+    // honored under Emscripten too: a browser host has to bound the threads, since each is a worker and
-+    // one started beyond the pre-created pool is not ready in time (Lean waits on it)
-     if (char const * num_threads = std::getenv("LEAN_NUM_THREADS")) {
-         return atoi(num_threads);
-     }
--#endif
-     return hardware_concurrency();
- }
- 
-@@ -1221,7 +1239,8 @@ static obj_res task_map_fn(obj_arg f, obj_arg t, obj_arg w) {
- 
- extern "C" LEAN_EXPORT obj_res lean_task_map_core(obj_arg f, obj_arg t, unsigned prio,
-       bool sync, bool keep_alive) {
--    if (!g_task_manager || (sync && lean_to_task(t)->m_value)) {
-+    if (!g_task_manager || (sync && lean_to_task(t)->m_value && sync_inline_ok())) {
-+        scoped_sync_inline inline_scope;
-         return lean_task_pure(apply_1(f, lean_task_get_own(t)));
-     } else {
-         lean_task_object * new_task = alloc_task(mk_closure_3_2(task_map_fn, f, t), sync ? LEAN_SYNC_PRIO : prio, keep_alive);
-@@ -1283,7 +1302,8 @@ static obj_res task_bind_fn1(obj_arg x, obj_arg f, obj_arg) {
- 
- extern "C" LEAN_EXPORT obj_res lean_task_bind_core(obj_arg x, obj_arg f, unsigned prio,
-       bool sync, bool keep_alive) {
--    if (!g_task_manager || (sync && lean_to_task(x)->m_value)) {
-+    if (!g_task_manager || (sync && lean_to_task(x)->m_value && sync_inline_ok())) {
-+        scoped_sync_inline inline_scope;
-         return apply_1(f, lean_task_get_own(x));
-     } else {
-         lean_task_object * new_task = alloc_task(mk_closure_3_2(task_bind_fn1, x, f), sync ? LEAN_SYNC_PRIO : prio, keep_alive);

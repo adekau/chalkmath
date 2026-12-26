@@ -81,7 +81,7 @@ echo "== compiling the emitted C"
 
 # 3. The C++ half: runtime (again, threaded), kernel, library, util, initialize, and the shell's `lean_main`.
 sed 's/@[A-Z_]*@//g' "$SRC/src/util/ffi.cpp" > "$OUT/ffi.cpp"
-RT="debug thread mpz utf8 object apply exception interrupt memory stackinfo compact init_module io hash byteslice platform alloc allocprof sharecommon stack_overflow process object_ref mpn mutex libuv uv/net_addr uv/event_loop uv/timer uv/tcp uv/udp uv/dns uv/system uv/signal openssl"
+RT="debug thread mpz utf8 object apply exception interrupt memory stackinfo compact init_module io hash byteslice platform alloc allocprof sharecommon stack_overflow process object_ref mpn mutex libuv uv/net_addr uv/event_loop uv/timer uv/tcp uv/udp uv/dns uv/system uv/signal uv/process openssl cadical"
 CPP=$( { for s in $RT; do echo "runtime/$s.cpp"; done
          (cd "$SRC/src" && ls kernel/*.cpp library/*.cpp library/constructions/*.cpp util/*.cpp initialize/*.cpp shell/lean.cpp) ; } | grep -v -e '^shell/lean_js' -e '^util/ffi.cpp' )   # ffi.cpp: the configured copy is compiled below
 echo "== compiling $(wc -l <<<"$CPP" | tr -d ' ') C++ files"

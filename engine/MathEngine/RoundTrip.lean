@@ -765,6 +765,7 @@ theorem atom_num (c : PCtx) (i : Nat) (hk : (c.tok i).kind = .num) {q : Q} (hq :
     ∃ h, atom c i = .ok (.num q, ⟨i + 1, h⟩) := by
   have := PCtx.lt_of_kind (c := c) (i := i) (by simp [hk])
   rw [atom]
+  dsimp only
   split <;> simp_all
   omega
 
@@ -779,6 +780,7 @@ theorem atom_var (c : PCtx) (i : Nat) (hk : (c.tok i).kind = .id) (hc : c.known 
   simp only [reserved, List.mem_cons, not_or] at hx
   have := PCtx.lt_of_kind (c := c) (i := i) (by simp [hk])
   rw [atom]
+  dsimp only
   split <;> simp_all
   omega
 
@@ -807,6 +809,7 @@ theorem atom_call (c : PCtx) (i : Nat) (hk : (c.tok i).kind = .id) {f : String} 
   have hlp' := isOp_strip hlp "("
   simp at hlp'
   rw [atom]
+  dsimp only
   split <;> simp_all
   omega
 
@@ -817,6 +820,7 @@ theorem atom_paren (c : PCtx) (i : Nat) (h0 : strip (c.tok i) = (.op, "(")) {e :
   simp only [strip, Prod.mk.injEq] at h0
   have := p.down
   rw [atom]
+  dsimp only
   split <;> simp_all
   omega
 

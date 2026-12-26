@@ -13,7 +13,7 @@
 #
 # Requires: elan toolchain from engine/lean-toolchain, emcc/em++/emar (emsdk), git, curl.
 # Output:   engine/toolchains/lean-<ver>-wasm32/{include,lib/libleanrt.a,lib/libInit.a,lib/libStd.a}
-# Patch:    engine/wasm/lean-runtime-emscripten.patch (the two stub signatures from lean4#14973)
+# Patch:    engine/wasm/lean-runtime-emscripten.patch (io.cpp's Linux-only rename; see engine/wasm/UPSTREAM.md)
 set -euo pipefail
 cd "$(dirname "$0")/../engine"
 VER=$(sed -E 's/.*:v//' lean-toolchain)
@@ -61,7 +61,7 @@ echo "#define LEAN_GITHASH \"$GITHASH\"" > "$TC/include/githash.h"
 if [ ! -f "$TC/lib/libleanrt.a" ]; then
   echo "== compiling runtime ($SRC/src/runtime)"
   CXXFLAGS="-std=c++20 -Wall -Wextra -O3 -DNDEBUG -DLEAN_EXPORTING -D__CLANG__ -DLEAN_BUILD_TYPE=\"Release\" -ffp-contract=off -DLEAN_EMSCRIPTEN -fwasm-exceptions -I$TC/include -I$SRC/src -I$SRC/src/include -I$UV/include"
-  RT="debug thread mpz utf8 object apply exception interrupt memory stackinfo compact init_module io hash byteslice platform alloc allocprof sharecommon stack_overflow process object_ref mpn mutex libuv uv/net_addr uv/event_loop uv/timer uv/tcp uv/udp uv/dns uv/system uv/signal openssl"
+  RT="debug thread mpz utf8 object apply exception interrupt memory stackinfo compact init_module io hash byteslice platform alloc allocprof sharecommon stack_overflow process object_ref mpn mutex libuv uv/net_addr uv/event_loop uv/timer uv/tcp uv/udp uv/dns uv/system uv/signal uv/process openssl cadical"
   export CXXFLAGS SRC TC
   echo "$RT" | tr ' ' '\n' | xargs -P "$JOBS" -I{} bash -c 'em++ $CXXFLAGS -c "$SRC/src/runtime/{}.cpp" -o "$TC/obj/runtime/{}.o"'
   emar rcs "$TC/lib/libleanrt.a" $(for s in $RT; do echo "$TC/obj/runtime/$s.o"; done)
