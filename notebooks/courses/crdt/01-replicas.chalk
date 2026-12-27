@@ -180,7 +180,7 @@
       "label": null
     },
     {
-      "src": "-- From adekau/lean4learning (crdt/Crdt.lean, the companion to \"From Propagators to Replicas\"),\n-- ported from Lean 4.28 to the notebook's 4.34: two Decidable instances in Chapter 10 are built\n-- explicitly (4.34's instance search no longer finds them through the book's TotalOrder instances),\n-- and the deprecation and class-reducibility notices 4.34 raises on 4.28 code are switched off.\n-- scripts/notebooks/mk-courses.mjs splits it into the lessons of the CRDT course.\nset_option linter.deprecated false\nset_option warn.classDefReducibility false",
+      "src": "-- From adekau/lean4learning (crdt/Crdt.lean, the companion to \"From Propagators to Replicas\"),\n-- ported from Lean 4.28 to the notebook's 4.37: two Decidable instances in Chapter 10 are built\n-- explicitly (since 4.34, instance search no longer finds them through the book's TotalOrder instances),\n-- and the deprecation and class-reducibility notices newer Lean raises on 4.28 code are switched off.\n-- scripts/notebooks/mk-courses.mjs splits it into the lessons of the CRDT course.\nset_option linter.deprecated false\nset_option warn.classDefReducibility false",
       "type": "lean",
       "showWork": false,
       "label": null

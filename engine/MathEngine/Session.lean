@@ -76,7 +76,7 @@ def Session.tick (s : Session) (out : Option Expr) : Session × Nat :=
 partial def Session.resolveOuts (s : Session) : Expr → Except String Expr
   | .fn "%prev" [.num k] =>
     let k := k.val.num.toNat
-    if k ≥ s.nextOut then .error (if k == 1 then "% refers to the previous output, and there is none yet" else s!"{String.mk (List.replicate k '%')} refers to output {s.nextOut - k}, which does not exist")
+    if k ≥ s.nextOut then .error (if k == 1 then "% refers to the previous output, and there is none yet" else s!"{String.ofList (List.replicate k '%')} refers to output {s.nextOut - k}, which does not exist")
     else match s.outs.lookup (s.nextOut - k) with
       | some e => .ok e
       | none => .error s!"Out[{s.nextOut - k}] has no value (that evaluation failed)"

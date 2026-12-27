@@ -235,7 +235,7 @@ theorem arg_eq_of_im_neg {z : ℂ} (h : z.im < 0) :
   have h1 := arg_eq_of_im_pos hc
   have hnpi : Complex.arg z ≠ Real.pi := fun e => by
     have := (Complex.arg_eq_pi_iff.mp e).2; linarith
-  rw [Complex.arg_conj, if_neg hnpi] at h1
+  rw [Complex.arg_conj, ite_eq_right hnpi] at h1
   simp only [Complex.conj_re, Complex.conj_im, div_neg, Real.arctan_neg] at h1
   linarith
 

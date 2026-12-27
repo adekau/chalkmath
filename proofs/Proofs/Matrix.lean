@@ -978,7 +978,7 @@ theorem ratM_mul (n : ℕ) (a b : List (List Q)) : ratM n (ratMul n a b) = ratM 
   simp only [ratM, toM_apply, ratMul, ratEntry_grid n _ i.isLt j.isLt, Rat.cast_list_sum, List.map_map]
   have := sum_range_list n fun k => ((ratEntry a i k).val : ℝ) * (ratEntry b k j).val
   rw [Fin.sum_univ_eq_sum_range (fun k => ((ratEntry a i k).val : ℝ) * (ratEntry b k j).val) n, ← this]
-  congr 1; apply List.map_congr_left; intro k _; simp
+  congr 1
 
 theorem ratM_id (n : ℕ) : ratM n (ratId n) = 1 := by
   ext i j

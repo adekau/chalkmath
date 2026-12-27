@@ -135,7 +135,7 @@ def latexTarget (paths : Bool) : Target where
       | some g => if !ds.isEmpty && ds.all Char.isDigit then g ++ "_{" ++ ds ++ "}" else s!"\\mathit\{{n}}"
       | none =>
       -- a subsets-poset element is named by its set literal: braces are LaTeX grouping, so escape them
-      if n.startsWith "{" then (if n == "{}" then "\\varnothing" else "\\{" ++ (n.drop 1).dropRight 1 ++ "\\}")
+      if n.startsWith "{" then (if n == "{}" then "\\varnothing" else "\\{" ++ (n.drop 1).dropEnd 1 ++ "\\}")
       else if n.length > 1 then s!"\\mathit\{{n}}" else n
   fracOpen := "\\frac{"
   fracMid := "}{"

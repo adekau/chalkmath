@@ -535,7 +535,7 @@ theorem diffHigherOrder_soundR (x : String) (f : Expr) :
 theorem diffHigherOrder_spec (body : Expr) (x : String) (n : Q) (hn : n.isInt = true) (h1 : n.val.num ≥ 1) :
     ∃ r, diffHigherOrder.apply (.fn "diff" [body, .var x, .num n]) = some r ∧
       r.result = diffIter x body n.val.num.toNat ∧ r.error = none := by
-  simp [diffHigherOrder, hn, diffIter, MathEngine.D, if_pos h1]
+  simp [diffHigherOrder, hn, diffIter, MathEngine.D, ite_eq_left h1]
 
 end MathProofs
 end

@@ -188,7 +188,7 @@ theorem fn_bind {σ : TSubst} {n : Nat} {u : Ty} (hn : (σ.lookup n).isSome = fa
   by_cases hm : m = n
   · subst hm; simp [TSubst.fn, List.lookup]
   · have e : (m == n) = false := by simp [hm]
-    simp only [TSubst.fn, List.lookup, e, lookup_bind, hm, if_false]
+    simp only [TSubst.fn, List.lookup, e, lookup_bind, hm, ite_false]
     cases hl : σ.lookup m with
     | none => simp [Ty.apply, List.lookup, e]
     | some v => simp
@@ -244,7 +244,7 @@ theorem agree_bound {σ : TSubst} (hσ : Solved σ) {n : Nat} {u : Ty} (hn : (σ
     rw [this]; rfl
   | some v =>
     have hmn : m ≠ n := by intro h; subst h; simp [hl] at hn
-    rw [fn_bind hn m, if_neg hmn, Ty.apply_eq_subst]
+    rw [fn_bind hn m, ite_eq_right hmn, Ty.apply_eq_subst]
     refine Ty.subst_congr fun k hk => ?_
     have hkσ : (σ.lookup k).isSome = false := by
       cases h : (σ.lookup k).isSome with
@@ -321,7 +321,7 @@ theorem unify_go_sound :
               | true =>
                 rcases hu with hu | hu <;> (rw [hu] at hk; rw [solved_apply hσ h] at hk; cases hk)
             have hkn : k ≠ n := by intro e; subst e; rw [hocc] at hk; cases hk
-            rw [hσ₁, fn_bind hn, if_neg hkn]
+            rw [hσ₁, fn_bind hn, ite_eq_right hkn]
             have : σ.fn k = .tvar k := by
               simp only [TSubst.fn]; cases h : σ.lookup k <;> simp_all
             have e : (k == n) = false := by simp [hkn]

@@ -696,7 +696,7 @@ theorem functionRules_soundC : RuleSoundC functionRules := by
       have hn : q.isNeg = false := by simp [Q.isNeg, hz]
       simp [hz, h0, hn, Q.zero, Q_val_ofInt]
     · have hz' : ((q.val : ℚ) : ℂ) ≠ 0 := by exact_mod_cast hz
-      rw [if_neg hz']
+      rw [ite_eq_right hz']
       rcases lt_or_gt_of_ne hz with hlt | hgt
       · have hn : q.isNeg = true := by simpa [Q.isNeg] using hlt
         simp only [hn, ite_true, Q.minusOne, Q_val_ofInt]

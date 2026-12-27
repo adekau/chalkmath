@@ -143,7 +143,7 @@ type in Lean; dependent types and Lean's type checking as proof checking. *E6, N
 
 ### 6 · CRDTs (12 lessons) — written
 
-`notebooks/courses/crdt/`, with a Lean prelude: the book's whole development, ported to Lean 4.34 in
+`notebooks/courses/crdt/`, with a Lean prelude: the book's whole development, ported to Lean 4.37 in
 `notebooks/sources/Crdt.lean` (two `Decidable` instances in chapter 10 built explicitly; 4.28-era
 deprecation notices switched off; the capstone's `runSchedule` split into smaller definitions, as one
 `do` block ran Lean in the browser out of stack) and split at its chapter headings; its compiled solutions are the
@@ -206,7 +206,7 @@ substitution and de Bruijn indices as commands. **Done.**
 
 ## Open
 
-- The lean4learning books are on Lean 4.31; the Lean cells run 4.34. Their Lean is ported as each
+- The lean4learning books are on Lean 4.31; the Lean cells run 4.37. Their Lean is ported as each
   course is written.
 - `wellfounded` is reported unverified: the cycle search is not yet proved complete (a cycle it finds
   is real). A proof that "no cycle found" means well-founded on a finite set would make it verified.

@@ -82,14 +82,14 @@ theorem distribR_sound (σ : String → Bool) (cnf : Bool) (a b : Fm) : ∀ (ctx
     intro ctx path
     cases cnf
     · simp [distribR]
-    · simp only [distribR, if_true]
-      simp only [inner_eval, outer_eval, ih1, ih2, eval, if_true]
+    · simp only [distribR, ite_true]
+      simp only [inner_eval, outer_eval, ih1, ih2, eval, ite_true]
       cases a.eval σ <;> cases b1.eval σ <;> cases b2.eval σ <;> rfl
   | or b1 b2 ih1 ih2 =>
     intro ctx path
     cases cnf
-    · simp only [distribR, Bool.not_false, if_true]
-      simp only [inner_eval, outer_eval, ih1, ih2, eval, Bool.false_eq_true, if_false]
+    · simp only [distribR, Bool.not_false, ite_true]
+      simp only [inner_eval, outer_eval, ih1, ih2, eval, Bool.false_eq_true, ite_false]
       cases a.eval σ <;> cases b1.eval σ <;> cases b2.eval σ <;> rfl
     · simp [distribR]
   | _ => intro ctx path; simp [distribR]
@@ -101,14 +101,14 @@ theorem distrib_sound (σ : String → Bool) (cnf : Bool) (a : Fm) : ∀ (b : Fm
     intro b ctx path
     cases cnf
     · simp [distrib, distribR_sound]
-    · simp only [distrib, if_true]
-      simp only [inner_eval, outer_eval, ih1, ih2, eval, if_true]
+    · simp only [distrib, ite_true]
+      simp only [inner_eval, outer_eval, ih1, ih2, eval, ite_true]
       cases a1.eval σ <;> cases a2.eval σ <;> cases b.eval σ <;> rfl
   | or a1 a2 ih1 ih2 =>
     intro b ctx path
     cases cnf
-    · simp only [distrib, Bool.not_false, if_true]
-      simp only [inner_eval, outer_eval, ih1, ih2, eval, Bool.false_eq_true, if_false]
+    · simp only [distrib, Bool.not_false, ite_true]
+      simp only [inner_eval, outer_eval, ih1, ih2, eval, Bool.false_eq_true, ite_false]
       cases a1.eval σ <;> cases a2.eval σ <;> cases b.eval σ <;> rfl
     · simp [distrib, distribR_sound]
   | _ => intro b ctx path; simp [distrib, distribR_sound]
@@ -137,7 +137,7 @@ theorem litVars_term (σ : String → Bool) (c : Fm) (h : c.eval σ = true) :
   | and a b iha ihb =>
     simp only [eval, Bool.and_eq_true] at h
     have ⟨a1, a2⟩ := iha h.1; have ⟨b1, b2⟩ := ihb h.2
-    simp only [litVars, Bool.false_eq_true, if_false, List.mem_append]
+    simp only [litVars, Bool.false_eq_true, ite_false, List.mem_append]
     exact ⟨fun x hx => hx.elim (a1 x) (b1 x), fun x hx => hx.elim (a2 x) (b2 x)⟩
   | _ => simp [litVars]
 
@@ -148,7 +148,7 @@ theorem litVars_clause (σ : String → Bool) (c : Fm)
   | var y => simp_all [litVars, eval]
   | not a ih => cases a <;> simp_all [litVars, eval]
   | or a b iha ihb =>
-    simp only [litVars, if_true, List.mem_append] at h
+    simp only [litVars, ite_true, List.mem_append] at h
     simp only [eval, Bool.or_eq_true]
     rcases h with ⟨x, hx | hx, hσ⟩ | ⟨x, hx | hx, hσ⟩
     · exact .inl (iha (.inl ⟨x, hx, hσ⟩))
@@ -170,13 +170,13 @@ theorem complementLeaf_sound (σ : String → Bool) (cnf : Bool) (ctx : Fm → F
     have ⟨h1, h2⟩ := clash_spec cnf c x hx
     cases cnf
     · -- a term with `x` and `¬x` is false
-      simp only [Bool.false_eq_true, if_false, eval]
+      simp only [Bool.false_eq_true, ite_false, eval]
       cases hc : c.eval σ
       · rfl
       · have ⟨t1, t2⟩ := litVars_term σ c hc
         have := t1 x h1; rw [t2 x h2] at this; cases this
     · -- a clause with them is true
-      simp only [if_true, eval]
+      simp only [ite_true, eval]
       symm; apply litVars_clause
       cases hσ : σ x
       · exact .inr ⟨x, h2, hσ⟩
@@ -189,13 +189,13 @@ theorem complement_sound (σ : String → Bool) (cnf : Bool) (f : Fm) : ∀ (ctx
   | and a b iha ihb =>
     intro ctx path
     cases cnf
-    · simp only [complement, Bool.false_eq_true, if_false, complementLeaf_sound]
+    · simp only [complement, Bool.false_eq_true, ite_false, complementLeaf_sound]
     · simp [complement, eval, iha, ihb]
   | or a b iha ihb =>
     intro ctx path
     cases cnf
     · simp [complement, eval, iha, ihb]
-    · simp only [complement, if_true, complementLeaf_sound]
+    · simp only [complement, ite_true, complementLeaf_sound]
   | _ => intro ctx path; simp only [complement, complementLeaf_sound]
 
 /-- `nnf`, `cnf` and `dnf` keep the formula's value under every assignment. -/

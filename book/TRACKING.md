@@ -715,6 +715,23 @@ Phases:
    never looked such a name up in a hash map (all 200 cells were identical before and after); Lean itself does,
    and failed at initialization. The runtime script records its flags and rebuilds its archives when they change.
 
+## Toolchain v4.37.1 (2026-12-26, Alex: "update this to Lean 4.37")
+
+- engine — DONE 2026-12-26. `engine/lean-toolchain` → v4.37.1. `split` no longer looks under a leading `let` (four
+   proofs in `RoundTrip.lean` start with `dsimp only`), `given` is a keyword, `String.dropRight` is gone
+   (`dropEnd`), and `if_true`/`if_false`/`if_pos`/`if_neg` give way to the `ite_*` names. `lake test` 0 failures,
+   the notebooks' golden outcomes unchanged, `npm test` and `npm run e2e` green.
+- proofs — DONE 2026-12-26. Mathlib tag v4.37.1, its cache now served from `cache.mathlib.org`: 5,941 jobs, 0 errors,
+   no `sorry`. One proof (`ratM_mul`) closes a step earlier. `allowNonModules` in `proofs/lakefile.toml`: without it
+   Lake 4.37 printed 66,740 lines suggesting `module` headers.
+- wasm — DONE 2026-12-26, Emscripten 6.0.10. Upstream fixed what the runtime patch was for, and the arity drift in
+   the compiler patch; the runtime patch is now `io.cpp`'s Linux-only rename (`engine/wasm/UPSTREAM.md` §2a). The
+   runtime gained `uv/process` and `cadical`. All 1,556 math and exercise cells of the 119 notebooks and lessons give
+   byte-identical replies from the native and the wasm engine. Lean itself built and ran every notebook's and
+   lesson's Lean in Chromium (99), and `npm run smoke:lean` passes.
+- axioms: core's `omega` lemmas and `Nat`'s order instance rest on `Classical.choice` since 4.37, so five theorems
+   of the CRDT course's audit (lesson 12) list it; the lesson says why. `sec_state_based` still needs only `propext`.
+
 ## Lean cells (2026-09-28, Alex: "allow lean evaluation (as a cell) … let's use vscode's web editor + the lean4 extension for input and the proof obligation pane … Output will remain our cell output")
 
 - Lean for wasm32 — DONE 2026-09-28. `npm run lean-wasm` (`scripts/build-lean-wasm-compiler.sh`) builds the

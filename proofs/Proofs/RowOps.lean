@@ -54,20 +54,20 @@ theorem solR_set {m : List (List ℝ)} {i : ℕ} {r r' : List ℝ} {x : List ℝ
   constructor
   · intro H k s hk
     have others : ∀ k s, k ≠ i → m[k]? = some s → dotR s x = 0 := fun k s hne hks =>
-      H k s (by rw [get, if_neg hne]; exact hks)
+      H k s (by rw [get, ite_eq_right hne]; exact hks)
     by_cases hki : k = i
     · subst hki
       rw [hi] at hk
       cases hk
-      exact (h others).mp (H k r' (by rw [get, if_pos rfl]))
+      exact (h others).mp (H k r' (by rw [get, ite_eq_left rfl]))
     · exact others k s hki hk
   · intro H k s hk
     rw [get] at hk
     by_cases hki : k = i
-    · rw [if_pos hki] at hk
+    · rw [ite_eq_left hki] at hk
       cases hk
       exact (h fun k s _ hks => H k s hks).mpr (H i r hi)
-    · rw [if_neg hki] at hk
+    · rw [ite_eq_right hki] at hk
       exact H k s hk
 
 /-- Exchanging two rows keeps the rows, so the solution set. -/

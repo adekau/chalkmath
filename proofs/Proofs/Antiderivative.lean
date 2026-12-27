@@ -405,7 +405,7 @@ theorem powerRule_sound {ρ : EnvR} {x : String} {u n G : Expr} {why : String} {
           linarith
         · left
           rw [hU]
-          simp only [hnat, Bool.false_eq_true, if_false] at hc
+          simp only [hnat, Bool.false_eq_true, ite_false] at hc
           split at hc
           · exact hc (.ne u) (by simp)
           · exact (hc (.pos u) (by simp)).ne'

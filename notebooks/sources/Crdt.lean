@@ -1,7 +1,7 @@
 -- From adekau/lean4learning (crdt/Crdt.lean, the companion to "From Propagators to Replicas"),
--- ported from Lean 4.28 to the notebook's 4.34: two Decidable instances in Chapter 10 are built
--- explicitly (4.34's instance search no longer finds them through the book's TotalOrder instances),
--- and the deprecation and class-reducibility notices 4.34 raises on 4.28 code are switched off.
+-- ported from Lean 4.28 to the notebook's 4.37: two Decidable instances in Chapter 10 are built
+-- explicitly (since 4.34, instance search no longer finds them through the book's TotalOrder instances),
+-- and the deprecation and class-reducibility notices newer Lean raises on 4.28 code are switched off.
 -- scripts/notebooks/mk-courses.mjs splits it into the lessons of the CRDT course.
 set_option linter.deprecated false
 set_option warn.classDefReducibility false
@@ -2862,8 +2862,10 @@ end Solutions
    Result: nothing beyond `propext` (propositional extensionality,
    used through `funext`/`ext`-style reasoning) and `Quot.sound`
    (quotients, Chapter 8; also inside core `simp` lemmas about
-   lists). `Classical.choice` appears nowhere: the entire chain,
-   `sec_state_based` included, is constructive.
+   lists), except where a proof uses `omega` or a `Nat` order lemma
+   of core's: since Lean 4.37 those rest on `Classical.choice`
+   themselves (on 4.34 it appeared nowhere). The convergence
+   theorem, `sec_state_based`, still does without it.
    ============================================================ -/
 
 #print axioms Order.sup_comm

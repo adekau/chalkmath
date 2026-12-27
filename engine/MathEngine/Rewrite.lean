@@ -451,7 +451,7 @@ def record : Array Step × Zipper × Option Run → Record → Array Step × Zip
       if s.silent then (out, z', some r) else
       let rel := (z.frames.take inside).foldl (fun acc f => f.idx :: acc) []
       let rows := match r.m with | .matrix rows => rows | _ => []
-      let why := if s.explanation.endsWith "." then s.explanation.dropRight 1 else s.explanation
+      let why := if s.explanation.endsWith "." then (s.explanation.dropEnd 1).toString else s.explanation
       let sub : Step := { rule := s.rule, explanation := s!"{why} ({entryName rows k}).", path := rel,
                           before := z.above inside, after := z'.above inside, sub := s.sub }
       let plain : Step := { rule := s.rule, explanation := s.explanation, path := z.path,

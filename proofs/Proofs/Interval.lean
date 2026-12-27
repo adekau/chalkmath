@@ -568,7 +568,7 @@ theorem asInt_eq {a : I} {n : ℤ} {v : ℝ} (h : asInt a = some n) (hv : Mem a 
   · rename_i hc
     cases h
     obtain ⟨heq, hden⟩ := hc
-    have hl : (a.lo : ℚ) = (a.lo.num : ℚ) := (Rat.coe_int_num_of_den_eq_one hden).symm
+    have hl : (a.lo : ℚ) = (a.lo.num : ℚ) := (Rat.intCast_num_of_den_eq_one hden).symm
     obtain ⟨h1, h2⟩ := hv
     rw [← heq] at h2
     have : v = (a.lo : ℝ) := le_antisymm h2 h1
